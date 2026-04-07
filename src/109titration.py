@@ -2,8 +2,11 @@ import sys
 
 def parse_csv(file):
     tuples = []
-    with open(file, 'r') as f:
-        lines = f.readlines()
+    try :
+        with open(file, 'r') as f:
+            lines = f.readlines()
+    except:
+        exit(84)
     for line in lines[1:]:
         line = line.strip()
         if not line:
@@ -23,6 +26,13 @@ def variation(p1, p2):
     return var
 
 def main():
+    if len(sys.argv) == 2 and sys.argv[1] == "-h":
+        print("USAGE")
+        print("\t./109titration file")
+        print()
+        print("DESCRIPTION")
+        print("\tfile\ta csv file containing \"vol;ph\" lines")
+        exit(0)
     if len(sys.argv) != 2:
         exit(84)
     file = sys.argv[1]
