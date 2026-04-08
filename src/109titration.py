@@ -34,6 +34,51 @@ def derivative(points):
         derivatives.append((points[i][0], derivative))
     return derivatives
 
+def second_derivative(points):
+    second_derivs = []
+    for i in range(1, len(points) - 1):
+        x0 = points[i-1][0]
+        f0 = points[i-1][1]
+        x1 = points[i][0]
+        f1 = points[i][1]
+        x2 = points[i+1][0]
+        f2 = points[i+1][1]
+        taux_avant = (f1 - f0) / (x1 - x0)
+        taux_arriere = (f2 - f1) / (x2 - x1)
+        secondee = 2 * (taux_arriere - taux_avant) / (x2 - x0)
+        second_derivs.append((points[i][0], secondee))
+    return second_derivs
+
+def interpolate(second_derivs, center):
+    result = []
+    start = center - 1.0
+    end = center + 1.0
+    vol = start
+    while vol <= end + 0.01:
+        for i in range(len(second_derivs) - 1):
+            x1 = second_derivs[i][0]
+            x2 = second_derivs[i + 1][0]
+            if x1 <= vol <= x2:
+                y1 = second_derivs[i][1]
+                y2 = second_derivs[i + 1][1]
+                y = y1 + (y2 - y1) * (vol - x1) / (x2 - x1)
+                result.append((vol, y))
+                break
+        vol = round(vol + 0.1, 1)
+    return result
+
+def find_equivalence_point(interpolated):
+    for i in range(len(interpolated) - 1):
+        vol1 = interpolated[i][0]
+        first_value = interpolated[i][1]
+        vol2 = interpolated[i + 1][0]
+        second_value = interpolated[i + 1][1]
+        if first_value > 0 and second_value < 0:
+            ratio = first_value / (first_value - second_value)
+            true_vol = vol1 + ratio * (vol2 - vol1)
+            return round(true_vol, 1)
+    return interpolated[len(interpolated) // 2][0]
+
 def main():
     if len(sys.argv) == 2 and sys.argv[1] == "-h":
         print("USAGE")
